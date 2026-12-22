@@ -1,0 +1,15 @@
+[project]
+name = "ros-cn-ips"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "loguru>=0.8.0",
+    "paramiko>=5.1.0",
+]
+
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+
+
