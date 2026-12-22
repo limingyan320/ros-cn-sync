@@ -83,14 +83,14 @@ def render_rsc_script(addrs_tobe_added: List[IPv4Network], ids_tobe_deleted: Lis
 def ssh_ros(
     hostname: str,
     username: str,
-    password: str,
+    key_filename: str,
 ) -> Iterator[SSHClient]:
     with SSHClient() as client:
         client.load_system_host_keys()
         client.connect(
             hostname,
             username=username,
-            password=password,
+            key_filename=key_filename,
             look_for_keys=False,
             allow_agent=False,
             timeout=15
@@ -164,16 +164,16 @@ def deploy_to_ros(
 @logger.catch(reraise=True)
 def main(): 
     ROS_ADDRESS = os.environ["ROS_ADDRESS"]
-    ROS_ADMIN = os.environ["ROS_ADMIN"]
-    ROS_PASSWORD = os.environ["ROS_PASSWORD"]
+    ROS_USER = os.environ["ROS_USER"]
+    PRIVATE_KEY_PATH = os.environ["PRIVATE_KEY_FILE_NAME"]
 
     current_v4_network: List[IPv4Network] = fetch_cidrs(target_url=TARGET_URL)
     final_addrs: List[IPv4Network] = merge_and_validate(addrs=current_v4_network, private_nets=PRIVATE_NETS)
 
     with ssh_ros(
         hostname=ROS_ADDRESS,
-        username=ROS_ADMIN,
-        password=ROS_PASSWORD
+        username=ROS_USER,
+        key_filename=PRIVATE_KEY_PATH
     ) as client:
         ros_old_ipv4_dict = ssh_get_ip2id_dict(client)
         addrs_tobe_added, ids_tobe_rmed = check_addrs(ros_old_ipv4_dict, final_addrs)
